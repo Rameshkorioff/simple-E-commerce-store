@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed {{ order.order_number }} — VoltGear{% endblock %}
+{% block meta_description %}Order confirmation receipt for VoltGear order {{ order.order_number }}.{% endblock %}
+
+{% block content %}
+<div class="card confirmation-card">
+  <div class="confirmation-badge" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  </div>
+
+  <h1>Order Confirmed!</h1>
+  <p class="confirmation-lead">
+    Thank you, <strong>{{ order.full_name }}</strong>. Your order <strong>{{ order.order_number }}</strong> has been placed.
+  </p>
+
+  <div class="confirmation-meta-grid">
+    <div>
+      <h3>Shipping Address</h3>
+      <p>{{ order.full_name }}</p>
+      <p>{{ order.shipping_address }}</p>
+      <p>{{ order.city }}, {{ order.postal_code }}</p>
+      <p>{{ order.phone }}</p>
+    </div>
+    <div>
+      <h3>Order Details</h3>
+      <p><strong>Order #:</strong> {{ order.order_number }}</p>
+      <p><strong>Date:</strong> {{ order.created_at|date:"M d, Y · H:i" }}</p>
+      <p><strong>Payment:</strong> {{ order.get_payment_method_display }}</p>
+      <p>
+        <strong>Status:</strong>
+        <span class="badge status-{{ order.status|lower }}">{{ order.status }}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th class="text-right">Qty</th>
+          <th class="text-right">Price</th>
+          <th class="text-right">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product_name_snapshot }}</td>
+            <td class="text-right">{{ item.quantity }}</td>
+            <td class="text-right">${{ item.price_at_purchase }}</td>
+            <td class="text-right">${{ item.line_total }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        {% if order.discount_amount and order.discount_amount > 0 %}
+          <tr>
+            <td colspan="3" class="text-right">Subtotal</td>
+            <td class="text-right">${{ order.subtotal_amount|default:order.total_amount }}</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="text-right text-success">Discount ({{ order.coupon_code_snapshot }})</td>
+            <td class="text-right text-success">&minus;${{ order.discount_amount }}</td>
+          </tr>
+        {% endif %}
+        <tr>
+          <td colspan="3" class="text-right"><strong>Total Amount</strong></td>
+          <td class="text-right"><strong>${{ order.total_amount }}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="confirmation-actions">
+    <a href="{% url 'store:order_history' %}" class="btn btn-outline">View Order History</a>
+    <a href="{% url 'store:product_list' %}" class="btn btn-primary">Continue Shopping</a>
+  </div>
+</div>
+{% endblock %}

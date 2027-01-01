@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Order History — VoltGear{% endblock %}
+{% block meta_description %}Track your past VoltGear orders, view status updates, and inspect itemized purchase receipts.{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Order History</h1>
+  <a href="{% url 'store:product_list' %}" class="btn btn-outline btn-sm">Continue Shopping</a>
+</div>
+
+{% if orders %}
+  <div class="orders-stack">
+    {% for order in orders %}
+      <article class="card order-card">
+        <div class="order-card-head">
+          <div>
+            <h2>{{ order.order_number }}</h2>
+            <p class="muted">{{ order.created_at|date:"M d, Y · H:i" }} &middot; {{ order.get_payment_method_display }}</p>
+          </div>
+          <div class="order-card-right">
+            <span class="badge status-{{ order.status|lower }}">{{ order.status }}</span>
+            <strong class="order-card-total">${{ order.total_amount }}</strong>
+          </div>
+        </div>
+
+        <details class="order-items-toggle" open>
+          <summary>Item Breakdown ({{ order.items.all|length }} item{{ order.items.all|length|pluralize }})</summary>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th class="text-right">Qty</th>
+                  <th class="text-right">Unit Price</th>
+                  <th class="text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in order.items.all %}
+                  <tr>
+                    <td>{{ item.product_name_snapshot }}</td>
+                    <td class="text-right">{{ item.quantity }}</td>
+                    <td class="text-right">${{ item.price_at_purchase }}</td>
+                    <td class="text-right">${{ item.line_total }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="order-card-foot">
+          <span class="muted">
+            Ship to: {{ order.city }}, {{ order.postal_code }}
+            {% if order.discount_amount and order.discount_amount > 0 %}
+              &middot; Coupon {{ order.coupon_code_snapshot }} (&minus;${{ order.discount_amount }})
+            {% endif %}
+          </span>
+          <a href="{% url 'store:order_confirmation' order.order_number %}" class="link-btn">View Receipt &rarr;</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2>No orders yet</h2>
+    <p>Once you place an order, it will appear here with full tracking details.</p>
+    <a href="{% url 'store:product_list' %}" class="btn btn-primary">Browse Products</a>
+  </div>
+{% endif %}
+{% endblock %}

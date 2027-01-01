@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Login — VoltGear{% endblock %}
+{% block meta_description %}Sign in to your VoltGear account using your username or email to browse tech accessories, manage your wishlist, and track orders.{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="card auth-card">
+    <h1>Welcome back</h1>
+    <p class="auth-subtitle">Sign in to complete checkout and track your orders.</p>
+
+    <form method="post" action="{% url 'store:login' %}" novalidate>
+      {% csrf_token %}
+      {% if next or request.GET.next %}
+        <input type="hidden" name="next" value="{{ next|default:request.GET.next }}">
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">
+          <span>{{ form.non_field_errors.0 }}</span>
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <p class="field-error">{{ field.errors.0 }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Login</button>
+    </form>
+
+    <p class="auth-switch">
+      New to VoltGear?
+      <a href="{% url 'store:register' %}{% if next or request.GET.next %}?next={{ next|default:request.GET.next|urlencode }}{% endif %}">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

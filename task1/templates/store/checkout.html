@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — VoltGear{% endblock %}
+{% block meta_description %}Complete your VoltGear order with shipping details and simulated demo payment or cash on delivery.{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Checkout</h1>
+  <a href="{% url 'store:cart' %}" class="btn btn-outline btn-sm">Back to Cart</a>
+</div>
+
+<div class="cart-layout">
+  <form method="post" action="{% url 'store:checkout' %}" class="card checkout-form" novalidate>
+    {% csrf_token %}
+    <h2>Shipping Address &amp; Payment</h2>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error">
+        <span>{{ form.non_field_errors.0 }}</span>
+      </div>
+    {% endif %}
+
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="form-group {% if field.name == 'shipping_address' or field.name == 'payment_method' %}form-span-2{% endif %}">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <p class="field-error">{{ field.errors.0 }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="callout-info">
+      <strong>Simulated Payment Notice:</strong> "Mock Card Payment" is a demo option for this project and does <strong>not</strong> process or charge real credit/debit cards.
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block btn-lg">Place Order (${{ total_amount }})</button>
+  </form>
+
+  <aside class="card summary-card sticky-summary">
+    <h2>Order Summary</h2>
+    <div class="summary-items">
+      {% for item in items %}
+        <div class="summary-item-row">
+          <div>
+            <strong>{{ item.product.name }}</strong>
+            <span class="muted">Qty {{ item.quantity }} &times; ${{ item.unit_price }}</span>
+          </div>
+          <span>${{ item.line_total }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <span>${{ subtotal }}</span>
+    </div>
+    {% if discount_amount and discount_amount > 0 %}
+      <div class="summary-row summary-discount">
+        <span>Discount ({{ coupon_code }})</span>
+        <span class="text-success">&minus;${{ discount_amount }}</span>
+      </div>
+    {% endif %}
+    <div class="summary-row">
+      <span>Shipping</span>
+      <span class="text-success">Free</span>
+    </div>
+    <div class="summary-row summary-total">
+      <span>Total</span>
+      <span>${{ total_amount }}</span>
+    </div>
+  </aside>
+</div>
+{% endblock %}
